@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piano Strategico 2026 — Architetto Alessandro Garzaro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#F8F5F0;--warm:#FDFCFA;--stone:#E8E2D9;--stone-mid:#C8BFB0;--stone-dark:#8C8070;
+  --ink:#1A1714;--ink-mid:#3D3830;--ink-light:#6B6458;
+  --gold:#A8855A;--gold-l:#C9A878;
+  --c-pos:#2D5016;--c-pos-bg:#EBF0E4;
+  --c-ig:#3C3289;--c-ig-bg:#EEEDFB;
+  --c-pr:#7A4A0E;--c-pr-bg:#F5EADB;
+  --c-net:#6B2D3E;--c-net-bg:#F5E8EC;
+}
+html{font-size:16px}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;min-height:100vh}
+
+header{background:var(--ink);padding:1.75rem 2.5rem 1.5rem;position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,.07)}
+.hinner{max-width:1140px;margin:0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+.htitle{font-family:'Cormorant Garamond',serif;font-size:.85rem;font-weight:300;letter-spacing:.14em;text-transform:uppercase;color:var(--stone-mid);margin-bottom:.25rem}
+.hname{font-family:'Cormorant Garamond',serif;font-size:1.75rem;font-weight:400;color:var(--cream);line-height:1.1}
+.hname em{font-style:italic;color:var(--gold-l)}
+.hprog{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem}
+.hprog-num{font-size:.72rem;color:var(--stone-mid);letter-spacing:.04em}
+.pbar{width:160px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+.pfill{height:100%;background:var(--gold-l);border-radius:2px;transition:width .5s ease;width:0%}
+
+.month-nav{background:var(--warm);border-bottom:1px solid var(--stone);padding:0 2.5rem;position:sticky;top:84px;z-index:90;overflow-x:auto;scrollbar-width:none}
+.month-nav::-webkit-scrollbar{display:none}
+.month-nav-inner{max-width:1140px;margin:0 auto;display:flex}
+.mnav-btn{flex-shrink:0;padding:.9rem 1.3rem;font-size:.68rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-light);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.mnav-btn:hover{color:var(--ink)}
+.mnav-btn.active{color:var(--ink);border-bottom-color:var(--gold)}
+.mnav-btn .mdate{display:block;font-family:'Cormorant Garamond',serif;font-size:.85rem;font-weight:400;letter-spacing:.01em;text-transform:none;color:var(--ink-mid);margin-top:.1rem}
+
+main{max-width:1140px;margin:0 auto;padding:2.5rem 2.5rem 5rem}
+
+.month-section{display:none}
+.month-section.active{display:block;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+.month-intro{display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:start;background:var(--ink);padding:1.75rem 2.25rem;border-radius:2px;margin-bottom:2rem}
+.mi-eyebrow{font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--stone-mid);margin-bottom:.4rem}
+.mi-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;color:var(--cream);line-height:1.15;margin-bottom:.6rem}
+.mi-desc{font-size:.83rem;color:var(--stone-mid);line-height:1.65;max-width:560px}
+.mi-stat{text-align:center;background:rgba(168,133,90,.12);border:1px solid rgba(168,133,90,.25);border-radius:2px;padding:.6rem 1.1rem;align-self:flex-start}
+.mi-stat-n{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:300;color:var(--gold-l);display:block;line-height:1}
+.mi-stat-l{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--stone-dark);display:block;margin-top:.2rem}
+
+.pillar-div{display:flex;align-items:center;gap:.75rem;margin:1.75rem 0 1rem}
+.pillar-lbl{font-size:.65rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.22rem .7rem;border-radius:2px;white-space:nowrap}
+.lbl-pos{background:var(--c-pos-bg);color:var(--c-pos)}
+.lbl-ig{background:var(--c-ig-bg);color:var(--c-ig)}
+.lbl-pr{background:var(--c-pr-bg);color:var(--c-pr)}
+.lbl-net{background:var(--c-net-bg);color:var(--c-net)}
+.pillar-line{flex:1;height:1px;background:var(--stone)}
+
+.action-block{background:var(--warm);border:1px solid var(--stone);border-radius:2px;margin-bottom:.9rem;overflow:hidden;transition:box-shadow .2s}
+.action-block:hover{box-shadow:0 2px 14px rgba(0,0,0,.06)}
+.action-head{padding:1.25rem 1.5rem;cursor:pointer;display:flex;gap:.85rem;align-items:flex-start}
+.ac-check{width:20px;height:20px;border-radius:2px;border:1.5px solid var(--stone-mid);flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:2px;transition:background .2s,border-color .2s}
+.action-block.done .ac-check{background:var(--ink-light);border-color:var(--ink-light)}
+.ck-svg{width:11px;height:11px;display:none}
+.action-block.done .ck-svg{display:block}
+.ck-svg path{stroke:var(--cream);stroke-width:2;fill:none}
+.ac-body{flex:1;min-width:0}
+.ac-tag{display:inline-block;font-size:.62rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;padding:.2rem .6rem;border-radius:2px;margin-bottom:.4rem}
+.ac-title{font-size:.95rem;font-weight:500;color:var(--ink);line-height:1.3;margin-bottom:.6rem}
+.action-block.done .ac-title{text-decoration:line-through;color:var(--ink-light)}
+.ac-obj{display:flex;align-items:flex-start;gap:.5rem;padding:.55rem .8rem;background:rgba(168,133,90,.07);border-left:2.5px solid var(--gold);margin-bottom:.6rem}
+.ac-obj-lbl{font-size:.6rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);white-space:nowrap;margin-top:.1rem;flex-shrink:0}
+.ac-obj-txt{font-size:.8rem;color:var(--ink-mid);line-height:1.55}
+.ac-toggle{font-size:.7rem;color:var(--stone-dark);display:inline-flex;align-items:center;gap:.3rem;padding:.2rem 0;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;transition:color .2s}
+.ac-toggle:hover{color:var(--ink-light)}
+.arrow{display:inline-block;transition:transform .2s;font-size:.65rem}
+.action-block.expanded .arrow{transform:rotate(180deg)}
+
+.subactions{display:none;padding:0 1.5rem 1.25rem 3.3rem}
+.action-block.expanded .subactions{display:block;animation:fadeUp .2s ease}
+.sub-list{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.sub-item{display:flex;gap:.75rem;align-items:flex-start;font-size:.81rem;color:var(--ink-light);line-height:1.55}
+.sub-dot{width:4px;height:4px;border-radius:50%;background:var(--stone-mid);flex-shrink:0;margin-top:.6rem}
+
+.ac-notes-wrap{padding:0 1.5rem 1.25rem 3.3rem;border-top:1px solid var(--stone)}
+.ac-notes-label{font-size:.62rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--stone-dark);margin-bottom:.4rem;display:block}
+.ac-notes-textarea{width:100%;min-height:70px;padding:.6rem .8rem;font-size:.82rem;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--cream);border:1px solid var(--stone);border-radius:2px;resize:vertical;line-height:1.55;transition:border-color .2s;outline:none}
+.ac-notes-textarea:focus{border-color:var(--stone-mid)}
+.ac-notes-textarea::placeholder{color:var(--stone-mid)}
+.ac-notes-saved{font-size:.68rem;color:var(--stone-dark);margin-top:.3rem;opacity:0;transition:opacity .3s;min-height:1em;display:block}
+.ac-notes-saved.show{opacity:1}
+.ac-notes-btn-row{display:flex;align-items:center;gap:.75rem;margin-top:.4rem}
+.ac-notes-toggle{font-size:.7rem;color:var(--stone-dark);display:inline-flex;align-items:center;gap:.3rem;padding:.2rem 0;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;transition:color .2s;margin-left:auto}
+.ac-notes-toggle:hover{color:var(--ink-light)}
+.notes-arrow{display:inline-block;transition:transform .2s;font-size:.65rem}
+.action-block.notes-open .notes-arrow{transform:rotate(180deg)}
+.ac-notes-wrap{display:none}
+.action-block.notes-open .ac-notes-wrap{display:block;animation:fadeUp .2s ease}
+
+.action-block.has-note .ac-notes-toggle{color:var(--gold);font-weight:500}
+.action-block.has-note .ac-notes-toggle::before{content:'● ';font-size:.5rem;vertical-align:middle;margin-right:.15rem}
+
+.ig-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.ig-leg{display:flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--ink-light)}
+.ig-dot{width:8px;height:8px;border-radius:1px;flex-shrink:0}
+.ig-mnav{display:flex;gap:.4rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.ig-mb{font-size:.7rem;padding:.3rem .85rem;border-radius:2px;border:1px solid var(--stone);background:transparent;color:var(--ink-light);cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s}
+.ig-mb:hover{background:var(--stone)}
+.ig-mb.active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.ig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
+.ig-card{background:var(--warm);border:1px solid var(--stone);border-radius:2px;overflow:hidden}
+.ig-ch{padding:.9rem 1.1rem .7rem;background:var(--cream);border-bottom:1px solid var(--stone)}
+.ig-cm{font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:500;color:var(--ink);margin-bottom:.15rem}
+.ig-cm2{font-size:.7rem;color:var(--ink-light)}
+.ig-cb{padding:.9rem 1.1rem;display:flex;flex-direction:column;gap:.85rem}
+.ig-wl{font-size:.62rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--stone-dark);margin-bottom:.35rem}
+.ig-ps{display:flex;flex-direction:column;gap:.3rem}
+.ig-p{font-size:.77rem;padding:.4rem .7rem;border-radius:2px;line-height:1.4;border-left:2.5px solid}
+.ig-p.reel{background:#EEEDFB;border-color:#7F77DD;color:#3C3289}
+.ig-p.carousel{background:#EBF0E4;border-color:#639922;color:#2D5016}
+.ig-p.single{background:#F5EADB;border-color:#BA7517;color:#7A4A0E}
+.ig-p.story{background:#F5E8EC;border-color:#D4537E;color:#6B2D3E}
+.ig-pp{font-weight:500;margin-right:.25rem}
+
+footer{text-align:center;padding:1.5rem;font-size:.68rem;color:var(--stone-dark);letter-spacing:.05em;border-top:1px solid var(--stone);background:var(--warm)}
+
+@media(max-width:680px){
+  header{padding:1.25rem}
+  .month-nav{padding:0 1rem}
+  main{padding:1.5rem 1rem 4rem}
+  .month-intro{grid-template-columns:1fr}
+  .mi-stat{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hinner">
+    <div>
+      <div class="htitle">Piano Strategico</div>
+      <div class="hname">Alessandro Garzaro &mdash; <em>2026</em></div>
+    </div>
+    <div class="hprog">
+      <div class="hprog-num" id="prog-num">0 / 0 completate</div>
+      <div class="pbar"><div class="pfill" id="pfill"></div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="month-nav" aria-label="Navigazione mensile">
+  <div class="month-nav-inner" id="mnav"></div>
+</nav>
+
+<main id="mc"></main>
+
+<footer>Architetto Alessandro Garzaro &nbsp;·&nbsp; Piano Strategico 2026</footer>
+
+<script>
+const TL = {pos:"Positioning",ig:"Instagram",pr:"PR & Stampa",net:"Network"};
+const TC = {pos:"lbl-pos",ig:"lbl-ig",pr:"lbl-pr",net:"lbl-net"};
+const TP = {pos:"#2D5016",ig:"#3C3289",pr:"#7A4A0E",net:"#6B2D3E"};
+
+const MONTHS = [
+  {id:"mag",label:"Maggio",date:"Maggio 2026",title:"Fondamenta digitali",
+   desc:"Il mese di ripartenza. Si costruisce ciò che tutto il resto presuppone: il posizionamento scritto, la presenza online corretta, i primi contenuti Instagram.",
+   pillars:[
+    {tag:"pos",actions:[
+      {title:"Riscrivi la homepage — canale: sito web architettogarzaro.it",
+       obj:"Far capire in 5 secondi a un cliente UHNW che Alessandro lavora a Milano e Porto Cervo ad altissimo livello — eliminare ogni ambiguità sul posizionamento.",
+       subs:["<strong>Canale: sito web</strong> — accedi al CMS di architettogarzaro.it e modifica il testo hero",
+             "Sostituisci il testo hero con l'Option A del positioning statement ('Ogni casa inizia da una conversazione')",
+             "Rendi espliciti Porto Cervo e Milano nel primo schermo — come luoghi di progetto, non indirizzi",
+             "Rimuovi il riferimento a Padova dalla fold principale o spostalo nel footer",
+             "Verifica che la foto hero sia la migliore immagine disponibile — sostituiscila se necessario",
+             "Controlla che il sito sia ottimizzato mobile: il 70% dei clienti luxury naviga da smartphone"]},
+      {title:"Aggiorna la bio — canali: sito web, LinkedIn, Google Business, press kit",
+       obj:"Avere un testo di presentazione professionale pronto per ogni contesto senza riscriverlo ogni volta — coerenza di voce su tutti i touchpoint.",
+       subs:["<strong>Canale: documento di lavoro</strong> — crea un Google Doc o Notion condiviso che raccolga tutte le versioni della bio",
+             "Salva l'Option A (emotiva) per: homepage sito, bio Instagram, Google Business Profile",
+             "Salva l'Option B (credenziali) per: press kit PDF, BowerBird, The Plan, candidature premi",
+             "Crea una versione breve di 50 parole per: LinkedIn, Houzz, profili terzi",
+             "<strong>Canale: LinkedIn</strong> — aggiorna sezione 'Info' con la bio breve e aggiorna la headline con 'Architetto | Residenze di lusso a Milano e Porto Cervo'",
+             "<strong>Canale: Google Business Profile</strong> — aggiorna la descrizione dello studio con l'Option A in italiano"]}
+    ]},
+    {tag:"ig",actions:[
+      {title:"Pubblica i 3 post di ripartenza",
+       obj:"Segnalare il ritorno attivo del profilo e stabilire il tono visivo — far capire immediatamente che si tratta di un profilo di architettura residenziale di lusso, non di personal branding.",
+       subs:["Post 1 — Carosello di apertura: 6–8 immagini del progetto più forte disponibile (Villa Aurora o Peverella). Caption breve focalizzata sul progetto, sul luogo, sui materiali — nessun riferimento all'architetto come persona",
+             "Post 2 — Singola con dettaglio materiale ad alto impatto visivo (pietra, legno, luce naturale). Caption: una frase sul progetto, hashtag. L'immagine deve fermare lo scroll",
+             "Post 3 — Reel di architettura pura: sequenza di ambienti e dettagli del progetto con musica ambient, nessun parlato, nessuna voce fuori campo. La qualità delle immagini è il messaggio",
+             "Pubblica i 3 post a 3–4 giorni di distanza — non tutti insieme",
+             "Hashtag: #luxuryarchitecture #architettura #residenzedillusso #villasardegna #interiordesignmilano #italianarchitecture"]}
+    ]}
+  ]},
+  {id:"giu",label:"Giugno",date:"Giugno 2026",title:"Costruzione del ritmo",
+   desc:"Giugno consolida il ritmo Instagram e prepara tutti i materiali per la stagione estiva. Si entra in luglio pronti, non in corsa.",
+   pillars:[
+    {tag:"ig",actions:[
+      {title:"Piano editoriale fisso — 3 post/settimana",
+       obj:"Costruire abitudine editoriale e aumentare la reach organica — l'algoritmo premia la consistenza, non i picchi isolati.",
+       subs:["Sett. 1: Reel 'Cosa succede prima del progetto'. Singola: pietra naturale Costa Smeralda",
+             "Sett. 2: Carosello Ca Ruja (6–8 immagini). Story: selezione materiali in showroom",
+             "Sett. 3: Reel Giardino Giolina panoramico. Singola: citazione design + dettaglio",
+             "Sett. 4: Carosello Lobby in Carmine WIP (render + cantiere). Story: vista Milano quartiere Carmine",
+             "Ogni post: location tag (Porto Cervo o Milano) + 5–8 hashtag di nicchia pertinenti"]}
+    ]},
+    {tag:"pr",actions:[
+      {title:"Crea profilo BowerBird",
+       obj:"Avere lo strumento operativo per sottoporre progetti a AD Italia, Living Corriere e pubblicazioni internazionali — senza gestire ogni submission manualmente.",
+       subs:["Registra lo studio su bowerbird.io (piano base gratuito per iniziare)",
+             "Carica il profilo studio: bio Option B, logo, contatti, website",
+             "Carica il progetto principale (Villa Aurora): 8–10 immagini, narrative 300 parole IT+EN, planimetria",
+             "Seleziona le prime pubblicazioni target: Casa Vogue Italia, Living Corriere della Sera, Ville & Giardini",
+             "Carica subito il materiale fotografico già disponibile — ottimizzalo come descritto nelle sotto-azioni del mese di luglio"]}
+    ]},
+    {tag:"net",actions:[
+      {title:"Primo contatto con agenti immobiliari milanesi",
+       obj:"Aprire 3 relazioni con agenti che trattano immobili >€2M a Milano — costruire la pipeline di referral per l'autunno.",
+       subs:["Target: Engel & Völkers Milano, Savills Italy, Christie's Real Estate Milano",
+             "Cerca il referente corretto su LinkedIn (cerca 'luxury residential Milano' in ciascuna agenzia)",
+             "Invia un messaggio LinkedIn breve: 2 righe su chi sei, 1 frase sul perché ha senso conoscersi, nessun pitch diretto",
+             "Se nessuna risposta entro 7 giorni, invia una email con 2–3 immagini portfolio allegate",
+             "Obiettivo del mese: fissare almeno 1 incontro o call per luglio/settembre"]}
+    ]}
+  ]},
+  {id:"lug",label:"Luglio",date:"Luglio 2026",title:"Porto Cervo — massima visibilità",
+   desc:"La stagione estiva è il momento in cui i clienti giusti sono fisicamente sulla Costa Smeralda. Si usano le foto già disponibili al massimo del loro potenziale, si attiva il network internazionale e Instagram gira al ritmo più alto dell'anno.",
+   pillars:[
+    {tag:"pr",actions:[
+      {title:"Ottimizza e distribuisci le foto editoriali esistenti",
+       obj:"Estrarre il massimo valore dal materiale fotografico già disponibile — selezione, editing coerente e distribuzione strategica su tutti i canali PR e digitali.",
+       subs:["<strong>Selezione:</strong> passa in rassegna tutto il materiale disponibile e seleziona 3 immagini 'hero' (copertina), 6–8 immagini di ambiente completo, 8–10 immagini di dettaglio. In totale: 20–25 immagini operative",
+             "<strong>Editing:</strong> assicurati che tutte le immagini selezionate abbiano la stessa correzione colore — bilanciamento del bianco, contrasto e luminosità coerenti tra loro. Se necessario, affida a un post-produttore il passaggio finale",
+             "<strong>Formati:</strong> esporta ogni immagine in 3 versioni — alta risoluzione 300dpi per PR e stampa, 2000px lato lungo per sito e BowerBird, versione square/4:5 per Instagram",
+             "<strong>Sito web:</strong> aggiorna le gallerie di progetto con le immagini migliori, sostituendo eventuali foto di qualità inferiore",
+             "<strong>BowerBird:</strong> aggiorna il profilo con le 10 immagini migliori in formato ottimizzato — questa è la versione che vedono gli editor"]}
+    ]},
+    {tag:"net",actions:[
+      {title:"Primo contatto con agenti immobiliari a Miami e Los Angeles",
+       obj:"Aprire relazioni con agenti luxury nei mercati americani dove esiste una fascia di clienti UHNW che acquistano o costruiscono residenze in Italia e Sardegna — un mercato poco presidiato e ad alto potenziale.",
+       subs:["<strong>Miami — target:</strong> agenzie che trattano residenze >$3M a Miami Beach, Coral Gables, Fisher Island: One Sotheby's International Realty, Douglas Elliman Miami, Coldwell Banker Realty Luxury",
+             "<strong>Los Angeles — target:</strong> agenzie attive a Bel Air, Beverly Hills, Malibu: The Agency (Mauricio Umansky), Hilton & Hyland, Compass Luxury LA",
+             "<strong>Strumento:</strong> LinkedIn — cerca 'luxury real estate agent Miami' o 'Beverly Hills luxury realtor'. Filtra per profili con 500+ connessioni e attività recente",
+             "<strong>Messaggio:</strong> scrivi in inglese, 3 righe max — presentati come studio italiano specializzato in residenze luxury in Sardegna e Milano, chiedi se hanno clienti americani che acquistano o costruiscono in Italia. Allega 2 immagini del portfolio",
+             "<strong>Strumento alternativo:</strong> Instagram — molti top agent americani sono molto attivi. Segui, commenta genuinamente per 2 settimane, poi invia un DM breve con il portfolio"]}
+    ]},
+    {tag:"ig",actions:[
+      {title:"Contenuti di architettura pura — 3 post/settimana",
+       obj:"Crescere il profilo con contenuti che attraggono un pubblico qualificato (clienti potential, designer, giornalisti) grazie alla qualità architettonica — nessun contenuto di lifestyle o eventi.",
+       subs:["<strong>Formato prioritario: carosello.</strong> È il formato con il tasso di salvataggio e condivisione più alto per i profili di architettura. Ogni carosello racconta un progetto o un tema in 6–10 slide",
+             "Sett. 1: Carosello progetto completo (Villa Aurora o Peverella) con didascalie tecniche sui materiali e le scelte progettuali. Singola: dettaglio ad alto impatto visivo",
+             "Sett. 2: Reel — sequenza di ambienti e dettagli con musica, nessuna voce. Solo architettura. Carosello: 'Luce e pietra — i materiali di Porto Cervo'",
+             "Sett. 3: Carosello 'Prima e dopo' o 'Come è cambiato lo spazio' — racconto trasformazione. Singola: dettaglio costruttivo (giunzione, maniglia, soglia)",
+             "Sett. 4: Reel — interno/esterno, dialogo tra architettura e paesaggio. Carosello: planimetria annotata + foto degli ambienti corrispondenti",
+             "<strong>Caption:</strong> sempre focalizzate sul progetto — materiali, scelte tecniche, relazione con il luogo. Mai menzione dell'architetto come protagonista del testo"]}
+    ]}
+  ]},
+  {id:"ago",label:"Agosto",date:"Agosto 2026",title:"Picco stagionale",
+   desc:"Massima visibilità. Instagram a 4 post/settimana con contenuti di architettura pura, BowerBird attivato verso le pubblicazioni giuste, follow-up sui contatti americani aperti.",
+   pillars:[
+    {tag:"ig",actions:[
+      {title:"Architettura pura — 4 post/settimana, nessun lifestyle",
+       obj:"Sfruttare il picco stagionale di attenzione con il massimo volume di contenuti di qualità architettonica — costruire un feed che sia di riferimento nel settore.",
+       subs:["<strong>Regola editoriale agosto:</strong> ogni post mostra solo architettura — spazi, materiali, luce, proporzioni. Nessun evento, nessun volto, nessun lifestyle",
+             "Sett. 1: Carosello Villa Peverella completo (8 slide, caption tecnica su ogni ambiente). Reel: sequenza dettagli interni, solo musica",
+             "Sett. 2: Singola dettaglio piscina o specchio d'acqua. Carosello 'Come nasce una villa a Porto Cervo' (dal schizzo alla foto). Reel Giardino Giolina — paesaggio e architettura",
+             "Sett. 3: Singola 'Vista dal soggiorno' — inquadratura cinematografica. Carosello '5 scelte progettuali che definiscono questa villa' con didascalie tecniche",
+             "Sett. 4: Reel sequenza mattutina — luce sull'architettura, nessuna voce. Singola dettaglio costruttivo con caption sul materiale",
+             "<strong>Highlight:</strong> crea o aggiorna 'Porto Cervo', 'Materiali', 'Progetti' con i contenuti migliori"]}
+    ]},
+    {tag:"pr",actions:[
+      {title:"Attiva BowerBird verso pubblicazioni non ancora contattate",
+       obj:"Ampliare la copertura PR verso testate che non ricevono già materiale direttamente — Casa Vogue, Elle Decor Italia, Ville & Giardini, Living Corriere sono le priorità dato che AD Italia e Interni sono già in corso.",
+       subs:["<strong>Non includere:</strong> AD Italia e Interni — già attivi come canali diretti",
+             "<strong>Target BowerBird primario:</strong> Casa Vogue Italia — angolo 'architetto che pensa come artista', forte su residenze con carattere personale",
+             "<strong>Target BowerBird secondario:</strong> Living Corriere della Sera — angolo Milano, progetto residenziale in città",
+             "<strong>Target internazionale:</strong> AD España (forte sensibilità mediterranea, redazione più accessibile di AD US), AD Germania (raggiunge clienti tedeschi e svizzeri che acquistano in Sardegna)",
+             "Verifica che il profilo BowerBird abbia le immagini migliori disponibili in formato 300dpi — aggiorna se necessario prima di attivare le submission"]}
+    ]},
+    {tag:"net",actions:[
+      {title:"Follow-up sui contatti americani aperti a luglio",
+       obj:"Consolidare le relazioni con gli agenti di Miami e LA avviate a luglio prima che la conversazione si raffreddi.",
+       subs:["Per ogni agente che ha risposto a luglio: invia un messaggio di follow-up con 3 nuove immagini del portfolio e un link al sito",
+             "Per chi non ha risposto: un secondo contatto su un canale diverso (se LinkedIn non ha funzionato, prova Instagram DM o email diretta)",
+             "Proponi esplicitamente una call di 20 minuti per presentare lo studio — offri disponibilità su fusi orari americani (tardo pomeriggio Italia = mattina East Coast)",
+             "Prepara una versione del portfolio in PDF leggero (max 5MB) ottimizzata per il mercato americano — testo solo in inglese, prezzi non indicati, focus su Sardegna e Milano",
+             "Documenta ogni contatto nel log: stato, canale usato, prossimo step"]}
+    ]}
+  ]},
+  {id:"set",label:"Settembre",date:"Settembre 2026",title:"Milano & attivazione PR",
+   desc:"Il mese più denso dell'anno a Milano: Salone del Mobile, rientro dalla villeggiatura, massima attività del settore. Tutti i canali PR e il network milanese si attivano.",
+   pillars:[
+    {tag:"pr",actions:[
+      {title:"Invia pitch a Living Corriere della Sera",
+       obj:"Ottenere la prima coverage editoriale italiana su una pubblicazione mainstream luxury — una clipping su Living Corriere è la prova di legittimità più utile per il mercato milanese.",
+       subs:["Prepara la mail usando il template: oggetto 'Proposta editoriale — [nome progetto], [luogo]'",
+             "Angolo Milano: Casa Carmine o Lobby in Carmine come 'architetto che porta il rigore mediterraneo in città'",
+             "Allega 3–5 immagini hero — il press kit completo si offre su richiesta, non si allega subito",
+             "Invia a living@rcs.it — identifica il nome dell'editor dalla masthead per personalizzare l'intestazione",
+             "Se nessuna risposta entro 10 giorni: follow-up di una riga, nessuna sollecitazione commerciale"]},
+      {title:"Pitch Casa Vogue Italia",
+       obj:"Aprire un canale con la seconda testata Condé Nast italiana — Casa Vogue raggiunge un pubblico fashion-luxury con forte sovrapposizione con il profilo cliente ideale dello studio.",
+       subs:["<strong>Angolo:</strong> 'L'architetto che parte dall'ascolto' — Casa Vogue risponde bene alle storie personali e alle case con carattere identitario forte",
+             "Prepara una versione del pitch diversa da quella per Living: meno tecnica, più narrativa e aspirazionale",
+             "Usa BowerBird per la submission formale (Casa Vogue Italia è attiva sulla piattaforma)",
+             "Seleziona 5–6 immagini diverse da quelle usate per Living — angoli e ambienti complementari, non sovrapposti",
+             "Casa Vogue ha tempi lunghi (8–12 settimane): registra la submission e pianifica il follow-up per novembre"]},
+      {title:"Crea profilo su The Plan",
+       obj:"Aggiungere una presenza nel database professionale più consultato da developer e architetti stranieri interessati al mercato italiano.",
+       subs:["Registra lo studio su theplan.it — processo semplice e gratuito",
+             "Carica un progetto con descrizione bilingue IT/EN, immagini e planimetria",
+             "Aggiungi il badge 'The Plan' al footer del sito come credenziale di visibilità internazionale"]}
+    ]},
+    {tag:"net",actions:[
+      {title:"Visita 3 showroom di lusso a Milano",
+       obj:"Entrare nella lista 'architetti consigliati' di almeno 2 showroom — ogni sales director che ti conosce è un referral potenziale ogni volta che un cliente chiede un architetto.",
+       subs:["Target: Boffi De Padova (Corso Monforte 7), Poliform (Via della Moscova 27), Minotti Milano",
+             "Vai di persona senza appuntamento: chiedi del sales director o responsabile showroom",
+             "Porta 10 portfolio card stampate bilinguali per ogni showroom",
+             "Proponi esplicitamente di essere nella loro lista per clienti che cercano un architetto",
+             "Segui su LinkedIn entro 48 ore da ogni visita"]},
+      {title:"Organizza aperitivo co-hosted a Milano",
+       obj:"Creare in un solo evento 20–30 contatti qualificati nel mercato milanese — designer, agenti, developer — posizionando Alessandro come voce autorevole nel settore luxury.",
+       subs:["Identifica il co-host ideale: uno showroom (Boffi, Poliform) o una galleria Brera",
+             "Data target: seconda o terza settimana di settembre, dopo il Salone del Mobile",
+             "Lista ospiti: 20–30 persone — ogni parte contribuisce con la propria lista (10–15 ciascuno)",
+             "Nessun pitch né presentazione formale — stampe di grande formato, buon vino, conversazione",
+             "Budget: €1.500–2.500 diviso 50/50 con il co-host. Follow-up LinkedIn a tutti i presenti entro 48 ore"]}
+    ]},
+    {tag:"ig",actions:[
+      {title:"Contenuti Milano — serie di architettura urbana",
+       obj:"Dimostrare la competenza milanese dello studio con contenuti che mostrano i progetti in città — nessun evento, nessun commento parlato, solo architettura.",
+       subs:["Sett. 1: Carosello Casa Carmine — render e concept visivi del progetto con didascalie tecniche. Singola: dettaglio materiale urbano (cemento, acciaio, vetro)",
+             "Sett. 2: Carosello Lobby in Carmine — aggiornamento avanzamento cantiere con 6–8 foto. Reel: sequenza cantiere in time-lapse o ambienti in costruzione, solo musica",
+             "Sett. 3: Singola: accostamento textures Milano vs Porto Cervo (pietra urbana vs pietra naturale). Carosello: 'Come cambia l'architettura quando cambia il luogo' — confronto i due contesti",
+             "Sett. 4: Carosello showroom di riferimento dello studio con caption sui materiali scelti per i progetti (@boffi @poliform @minotti_official)",
+             "<strong>Caption regola:</strong> descrivi sempre cosa vedi nell'immagine — il progetto, il materiale, la scelta tecnica. Nessun riferimento a eventi o esperienze personali"]}
+    ]}
+  ]},
+  {id:"ott",label:"Ottobre",date:"Ottobre 2026",title:"Profondità editoriale",
+   desc:"Ottobre consolida il network milanese e approfondisce il tono editoriale. Si preparano le submission PR secondarie.",
+   pillars:[
+    {tag:"ig",actions:[
+      {title:"Contenuti di processo e collaborazione — 3 post/settimana",
+       obj:"Aumentare i salvataggi — i contenuti 'di processo' hanno il tasso di salvataggio più alto su Instagram e attraggono sia clienti che partner del settore.",
+       subs:["Sett. 1: Reel 'Come selezioniamo i materiali' con voiceover. Singola luce autunnale su progetto Milano",
+             "Sett. 2: Carosello 'Lusso discreto — 6 dettagli che nessuno nota'. Reel collab con interior designer milanese",
+             "Sett. 3: Singola sketch a mano (processo creativo). Carosello prima e dopo trasformazione completa",
+             "Sett. 4: Reel 'Cosa significa ascoltare il cliente'. Story: cantiere Milano autentico",
+             "Sul reel in collaborazione: chiedere al designer di condividerlo nelle sue stories per espansione cross-audience"]}
+    ]},
+    {tag:"net",actions:[
+      {title:"Follow-up sui contatti di settembre",
+       obj:"Trasformare i contatti di settembre (showroom, aperitivo, agenti) in relazioni con un prossimo step definito — un contatto senza follow-up entro 30 giorni si raffredda.",
+       subs:["Contatta ogni showroom visitato: verifica se sei stato inserito nella lista architetti consigliati",
+             "Per ogni partecipante all'aperitivo non ricontattato: LinkedIn con riferimento specifico alla conversazione",
+             "Per gli agenti: chiedi aggiornamenti sui clienti in fase acquisto — non come pitch, come interesse genuino",
+             "Pianifica un incontro (caffè o pranzo) con i 2–3 contatti più promettenti dell'aperitivo",
+             "Aggiorna il log dei contatti con stato corrente e prossimo step per ciascuno"]}
+    ]},
+    {tag:"pr",actions:[
+      {title:"Pitch Elle Decor Italia e Ville & Giardini",
+       obj:"Coprire due testate Tier 2 con angoli diversi — Elle Decor per il pubblico fashion-luxury, Ville & Giardini per il pubblico degli acquirenti di residenze di prestigio.",
+       subs:["<strong>Elle Decor:</strong> angolo 'Nuovo lusso mediterraneo — alternativa alla Costa Azzurra'. Tono aspirazionale, meno tecnico. Invia a direzione.elldecorit@hearst.com",
+             "<strong>Ville & Giardini:</strong> angolo diverso — 'Giardino e villa come progetto unico' con Giardino Giolina come protagonista. Invio a redazione@ville-giardini.it",
+             "Usa immagini diverse per le due testate — nessuna sovrapposizione nel set fotografico inviato",
+             "Elle Decor e Ville & Giardini non richiedono esclusiva tra loro — si possono sottoporre in parallelo",
+             "Aggiorna il log PR con entrambe le submission: data invio, contatto, stato"]}
+    ]}
+  ]},
+  {id:"nov",label:"Novembre",date:"Novembre 2026",title:"Pipeline 2027",
+   desc:"Novembre è il mese di semina per il 2027. Si attivano i canali più lenti ma più preziosi: private banker e clienti esistenti.",
+   pillars:[
+    {tag:"pr",actions:[
+      {title:"Iscrivi un progetto a un premio di architettura",
+       obj:"Ottenere un riconoscimento ufficiale da inserire in sito e press kit come credenziale permanente — è il primo elemento che i clienti UHNW cercano nella due diligence su un architetto.",
+       subs:["Target: A Design Award — categoria 'Architecture, Building and Structure Design', iscrizioni aperte tutto l'anno",
+             "Progetto consigliato: Villa Aurora (o Giardino Giolina per categoria landscape)",
+             "Prepara la scheda: 500 parole di descrizione, 5 immagini, planimetria, dati tecnici. Budget: €200–500",
+             "Target secondario: Italian A+D Awards (verifica data iscrizione sul sito ufficiale)",
+             "Appena ottenuto il riconoscimento: aggiungi il badge al footer del sito e al press kit entro 48 ore"]},
+      {title:"Follow-up a tutte le submission PR attive",
+       obj:"Tenere vivo il processo editoriale su Living, Casa Vogue, Elle Decor e Ville & Giardini — molte placement avvengono al secondo contatto, non al primo.",
+       subs:["Contatta con una riga tutti gli editor a cui hai inviato pitch da settembre/ottobre",
+             "Offri un angolo alternativo se il primo non ha interessato: 'Se la villa non si adatta al calendario, ho un progetto residenziale a Milano in fase avanzata'",
+             "Su BowerBird: verifica le statistiche del profilo — quante visualizzazioni, da quali pubblicazioni",
+             "Aggiorna il log PR: in attesa / risposta negativa / in valutazione / confermato"]}
+    ]},
+    {tag:"net",actions:[
+      {title:"Contatta 2 private banker a Milano",
+       obj:"Aprire relazioni con i consulenti che gestiscono i patrimoni dei futuri clienti — una raccomandazione da un private banker vale più di qualsiasi campagna marketing.",
+       subs:["Cerca su LinkedIn: 'private banking Milano' + Mediobanca, Fideuram ISPB, Banca Generali Private, UBS Italy",
+             "Identifica 2 profili con una connessione di secondo grado (in comune con un cliente o contatto esistente)",
+             "Messaggio LinkedIn: 1 frase su chi sei, 1 frase sul perché ha senso conoscersi. Niente pitch",
+             "Obiettivo: fissare 1 caffè entro gennaio 2027 — non proporre nulla, solo conoscersi",
+             "Non menzionare referral al primo incontro — la relazione si costruisce nel tempo"]},
+      {title:"Invia nota personale ai clienti esistenti",
+       obj:"Riattivare il canale referral più potente disponibile — i proprietari delle ville di Porto Cervo si muovono in cerchie ristrette dove una raccomandazione diretta vale tutto.",
+       subs:["Scrivi un messaggio personale ai proprietari di Villa Aurora, Peverella, Ca Ruja — WhatsApp o nota a mano, non email generica",
+             "Contenuto: 2–3 immagini dello shoot editoriale ('Queste sono le foto ufficiali — volevo che le aveste')",
+             "Includi 2 portfolio card stampate con implicita richiesta: 'Se conosci qualcuno che cerca un architetto, sono felice di essere presentato'",
+             "Non chiedere esplicitamente referral — rendi naturale la condivisione",
+             "Pianifica di ripetere questo contatto ogni 4–6 mesi con un aggiornamento concreto"]}
+    ]},
+    {tag:"ig",actions:[
+      {title:"Contenuti di profondità — 2 post/settimana",
+       obj:"Consolidare l'autorevolezza del profilo con contenuti riflessivi che attirano follower di qualità e preparano l'audience per il 2027.",
+       subs:["Sett. 1: Carosello Villa Aurora storia completa (8 slide). Singola luce invernale, interni caldi",
+             "Sett. 2: Reel 'L'architettura che dura' — materiali naturali. Story anticipazione progetto in arrivo",
+             "Sett. 3: Carosello recap 3 progetti 2026. Singola immagine simbolica (studio, tavolo, schizzi)",
+             "Sett. 4: Reel anticipazione 2027. Story sondaggio 'Cosa vorreste vedere nel 2027?' (engagement tattico)"]}
+    ]}
+  ]},
+  {id:"dic",label:"Dicembre",date:"Dicembre 2026",title:"Chiusura & consuntivo",
+   desc:"Dicembre consolida, misura e prepara. Si chiude l'anno con un'analisi onesta di cosa ha funzionato e si imposta il 2027 con dati reali.",
+   pillars:[
+    {tag:"net",actions:[
+      {title:"Mappa la pipeline per il 2027",
+       obj:"Entrare nel 2027 con una lista chiara di lead qualificati e next step definiti — non ricominciare da zero a gennaio.",
+       subs:["Elenca tutti i contatti aperti nel 2026: classifica ognuno come caldo / tiepido / freddo",
+             "Per ogni contatto 'caldo': pianifica un'azione specifica entro fine gennaio 2027",
+             "Identifica i 3 potenziali clienti più probabili per il 2027 e scrivi il prossimo step concreto per ciascuno",
+             "Aggiorna tutti i profili LinkedIn con i contatti incontrati nell'anno non ancora connessi",
+             "Pianifica il primo evento relazionale del 2027 (aperitivo o visita progetto) entro marzo"]}
+    ]},
+    {tag:"pr",actions:[
+      {title:"Valuta un'agenzia PR boutique per il 2027",
+       obj:"Decidere se e quando investire in un consulente PR — la scelta giusta accelera di 12–18 mesi i tempi del primo placement su AD Italia o Casa Vogue.",
+       subs:["Chiedi referral nel network (designer, agenti, fotografi) per agenzie PR milanesi specializzate in architettura",
+             "Identifica 2–3 candidati e chiedi un incontro esplorativo — non un brief formale",
+             "Valuta: esperienza con Tier 1 (AD, Casa Vogue), relazioni con editor specifici, costo mensile (budget realistico €800–1.500/mese)",
+             "Confronta il costo con il valore stimato di un placement su AD Italia: genera referral e credibilità per anni",
+             "Decisione entro fine gennaio 2027: fai da solo ancora 6 mesi oppure parti con il consulente da febbraio"]}
+    ]},
+    {tag:"ig",actions:[
+      {title:"Best of 2026 e analisi metriche",
+       obj:"Chiudere l'anno con contenuto ad alto engagement e raccogliere i dati che guidano la strategia 2027 — senza analisi si ripetono gli errori e si abbandonano le cose che funzionano.",
+       subs:["Pubblica il carosello 'Best of 2026': 10 immagini migliori con caption riflessiva sulla direzione dello studio",
+             "Pubblica il reel '2026 in review': montaggio veloce dei momenti salienti (shoot, eventi, cantieri)",
+             "Analizza Instagram Insights: quali post hanno più salvataggi? Più reach? Più DM?",
+             "Identifica i 3 formati/temi che hanno performato meglio e pianifica di raddoppiarli nel 2027",
+             "Se il profilo ha superato 2.000 follower di qualità: lancia test ADV €150 (€15/giorno x 10 giorni), target Milano 35–55 anni, interessi architettura + luxury real estate"]}
+    ]}
+  ]}
+];
+
+const igMonths = [
+  {m:"Maggio 2026",meta:"Ripartenza — 3 post/settimana",weeks:[
+    {l:"Settimana 1",p:[{t:"reel",x:"Presentazione studio — chi è Alessandro, dove lavora"},{t:"story",x:"Dietro le quinte studio"}]},
+    {l:"Settimana 2",p:[{t:"carousel",x:"Villa Aurora — 5 immagini portfolio"},{t:"single",x:"Dettaglio materiale + caption filosofia"}]},
+    {l:"Settimana 3",p:[{t:"reel",x:"Time-lapse cantiere Milano (WIP)"},{t:"story",x:"Porto Cervo — paesaggio e luce"}]},
+    {l:"Settimana 4",p:[{t:"carousel",x:"Villa Peverella — prima e dopo"},{t:"single",x:"Vista interna con caption sull'ascolto del cliente"}]},
+  ]},
+  {m:"Giugno 2026",meta:"Costruzione ritmo — 3 post/settimana",weeks:[
+    {l:"Settimana 1",p:[{t:"reel",x:"'Cosa succede prima del progetto'"},{t:"single",x:"Pietra naturale Costa Smeralda"}]},
+    {l:"Settimana 2",p:[{t:"carousel",x:"Ca Ruja — progetto completo"},{t:"story",x:"Selezione materiali in showroom"}]},
+    {l:"Settimana 3",p:[{t:"reel",x:"Giardino Giolina — reel panoramico"},{t:"single",x:"Citazione design + dettaglio"}]},
+    {l:"Settimana 4",p:[{t:"carousel",x:"Lobby in Carmine WIP — render + cantiere"},{t:"story",x:"Vista Milano, quartiere Carmine"}]},
+  ]},
+  {m:"Luglio 2026",meta:"Shoot editoriale — 3 post/settimana",weeks:[
+    {l:"Settimana 1",p:[{t:"reel",x:"Shoot day — dietro le quinte fotografo"},{t:"single",x:"Prima immagine hero dallo shoot"},{t:"story",x:"YCCS / eventi marina"}]},
+    {l:"Settimana 2",p:[{t:"carousel",x:"Villa Aurora — 8 immagini dallo shoot"},{t:"reel",x:"Luce al tramonto sulla terrazza — solo musica"}]},
+    {l:"Settimana 3",p:[{t:"single",x:"Dettaglio: finestra + vista mare"},{t:"carousel",x:"'Materiali dell'estate'"},{t:"story",x:"Regata YCCS"}]},
+    {l:"Settimana 4",p:[{t:"reel",x:"'Porto Cervo in 30 secondi'"},{t:"single",x:"Villa Peverella hero shot"}]},
+  ]},
+  {m:"Agosto 2026",meta:"Picco stagionale — 4 post/settimana",weeks:[
+    {l:"Settimana 1",p:[{t:"carousel",x:"Villa Peverella — serie completa shoot"},{t:"reel",x:"Mattina in villa — silenzio, luce, dettagli"},{t:"story",x:"Aperitivo in villa — lifestyle autentico"}]},
+    {l:"Settimana 2",p:[{t:"single",x:"Dettaglio piscina + riflesso"},{t:"carousel",x:"'Come nasce una villa a Porto Cervo'"},{t:"reel",x:"Giardino Giolina — natura e architettura"}]},
+    {l:"Settimana 3",p:[{t:"single",x:"'Vista dal soggiorno' — cinematografica"},{t:"carousel",x:"I 5 principi del nostro approccio al lusso"},{t:"story",x:"Planimetria + schizzo a mano"}]},
+    {l:"Settimana 4",p:[{t:"reel",x:"Sunset Porto Cervo — solo atmosfera"},{t:"single",x:"Porta in legno massello con maniglia artigianale"}]},
+  ]},
+  {m:"Settembre 2026",meta:"Pivot Milano — Salone del Mobile",weeks:[
+    {l:"Settimana 1",p:[{t:"reel",x:"'Da Porto Cervo a Milano'"},{t:"carousel",x:"Casa Carmine — render + vision"}]},
+    {l:"Salone del Mobile",p:[{t:"reel",x:"Visita Salone con commento Alessandro"},{t:"single",x:"Installazione notevole al Salone"},{t:"story",x:"Live: aperitivo co-hosted"}]},
+    {l:"Settimana 3",p:[{t:"carousel",x:"Lobby in Carmine — avanzamento cantiere"},{t:"reel",x:"'Perché Milano' — voiceover"}]},
+    {l:"Settimana 4",p:[{t:"single",x:"Textures urbane vs naturali Porto Cervo"},{t:"carousel",x:"I showroom di riferimento dello studio"}]},
+  ]},
+  {m:"Ottobre 2026",meta:"Profondità editoriale — 3 post/settimana",weeks:[
+    {l:"Settimana 1",p:[{t:"reel",x:"'Come selezioniamo i materiali'"},{t:"single",x:"Progetto Milano con luce autunnale"}]},
+    {l:"Settimana 2",p:[{t:"carousel",x:"'Lusso discreto — 6 dettagli che nessuno nota'"},{t:"reel",x:"Collab reel con interior designer milanese"}]},
+    {l:"Settimana 3",p:[{t:"single",x:"Sketch a mano — processo creativo"},{t:"carousel",x:"Prima e dopo — trasformazione completa"}]},
+    {l:"Settimana 4",p:[{t:"reel",x:"'Cosa significa ascoltare il cliente'"},{t:"story",x:"Cantiere Milano — autentico"}]},
+  ]},
+  {m:"Novembre 2026",meta:"Qualità su quantità — 2 post/settimana",weeks:[
+    {l:"Settimana 1",p:[{t:"carousel",x:"Villa Aurora — storia completa del progetto"},{t:"single",x:"Luce invernale, interni caldi"}]},
+    {l:"Settimana 2",p:[{t:"reel",x:"'L'architettura che dura' — materiali naturali"},{t:"story",x:"Anticipazione progetto in arrivo"}]},
+    {l:"Settimana 3",p:[{t:"carousel",x:"I 3 progetti del 2026 — recap visivo"},{t:"single",x:"Studio, tavolo, schizzi — immagine simbolica"}]},
+    {l:"Settimana 4",p:[{t:"reel",x:"Anticipazione 2027"},{t:"story",x:"Sondaggio: cosa vorreste vedere nel 2027?"}]},
+  ]},
+  {m:"Dicembre 2026",meta:"Chiusura d'anno — 2 post/settimana",weeks:[
+    {l:"Settimana 1",p:[{t:"carousel",x:"Best of 2026 — i 10 scatti migliori"},{t:"single",x:"Dettaglio con luce calda — natale"}]},
+    {l:"Settimana 2",p:[{t:"reel",x:"'2026 in review' — montaggio momenti salienti"},{t:"story",x:"Auguri personali di Alessandro"}]},
+    {l:"Fine anno",p:[{t:"single",x:"Schizzo o progetto nuovo in arrivo nel 2027"}]},
+  ]},
+];
+
+const igPre = {reel:"▶ ",carousel:"≡ ",single:"◼ ",story:"○ "};
+
+function buildAll(){
+  const nav = document.getElementById('mnav');
+  const mc = document.getElementById('mc');
+
+  MONTHS.forEach((m,mi)=>{
+    const nb = document.createElement('button');
+    nb.className='mnav-btn'+(mi===0?' active':'');
+    nb.innerHTML=`${m.label}<span class="mdate">${m.date.replace(m.label+' ','')}</span>`;
+    nb.onclick=()=>switchMonth(mi);
+    nav.appendChild(nb);
+
+    const total = m.pillars.reduce((a,p)=>a+p.actions.length,0);
+    const sec = document.createElement('section');
+    sec.className='month-section'+(mi===0?' active':'');
+    sec.id='ms-'+mi;
+
+    let h=`<div class="month-intro">
+      <div>
+        <div class="mi-eyebrow">${m.date}</div>
+        <div class="mi-title">${m.title}</div>
+        <div class="mi-desc">${m.desc}</div>
+      </div>
+      <div class="mi-stat"><span class="mi-stat-n">${total}</span><span class="mi-stat-l">azioni</span></div>
+    </div>`;
+
+    m.pillars.forEach(p=>{
+      h+=`<div class="pillar-div"><span class="pillar-lbl ${TC[p.tag]}">${TL[p.tag]}</span><div class="pillar-line"></div></div>`;
+      p.actions.forEach((ac,ai)=>{
+        const id=`ab-${mi}-${p.tag}-${ai}`;
+        h+=`<div class="action-block" id="${id}">
+          <div class="action-head" onclick="toggle('${id}')">
+            <div class="ac-check"><svg class="ck-svg" viewBox="0 0 11 11"><path d="M1.5 5.5L4.5 8.5L9.5 2.5"/></svg></div>
+            <div class="ac-body">
+              <span class="ac-tag ${TC[p.tag]}">${TL[p.tag]}</span>
+              <div class="ac-title">${ac.title}</div>
+              <div class="ac-obj">
+                <span class="ac-obj-lbl">Obiettivo</span>
+                <span class="ac-obj-txt">${ac.obj}</span>
+              </div>
+              <div class="ac-notes-btn-row">
+                <button class="ac-toggle" onclick="event.stopPropagation();expand('${id}')">
+                  Sotto-azioni <span class="arrow">▾</span>
+                </button>
+                <button class="ac-notes-toggle" onclick="event.stopPropagation();toggleNotes('${id}')">
+                  Note <span class="notes-arrow">▾</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="subactions">
+            <ul class="sub-list">${ac.subs.map(s=>`<li class="sub-item"><span class="sub-dot"></span><span>${s}</span></li>`).join('')}</ul>
+          </div>
+          <div class="ac-notes-wrap">
+            <span class="ac-notes-label">Note personali</span>
+            <textarea class="ac-notes-textarea" placeholder="Aggiungi appunti, contatti, link, prossimi step…" oninput="saveNote('${id}', this.value)" onclick="event.stopPropagation()"></textarea>
+            <span class="ac-notes-saved" id="saved-${id}">✓ salvato</span>
+          </div>
+        </div>`;
+      });
+    });
+
+    sec.innerHTML=h;
+    mc.appendChild(sec);
+  });
+
+  // IG nav button
+  const ib = document.createElement('button');
+  ib.className='mnav-btn';
+  ib.innerHTML='Instagram<span class="mdate">Piano editoriale</span>';
+  ib.onclick=()=>switchMonth(MONTHS.length);
+  nav.appendChild(ib);
+
+  // IG section
+  const igSec = document.createElement('section');
+  igSec.className='month-section';
+  igSec.id='ms-'+MONTHS.length;
+  igSec.innerHTML=`
+    <div class="month-intro" style="grid-template-columns:1fr">
+      <div>
+        <div class="mi-eyebrow">Maggio – Dicembre 2026</div>
+        <div class="mi-title">Piano editoriale Instagram</div>
+        <div class="mi-desc">Settimana per settimana. Il ritmo scala da 3 post/settimana a maggio fino a 4/settimana ad agosto, poi scende a 2 a novembre–dicembre.</div>
+      </div>
+    </div>
+    <div class="ig-legend">
+      <div class="ig-leg"><div class="ig-dot" style="background:#7F77DD"></div>Reel</div>
+      <div class="ig-leg"><div class="ig-dot" style="background:#639922"></div>Carosello</div>
+      <div class="ig-leg"><div class="ig-dot" style="background:#BA7517"></div>Singola</div>
+      <div class="ig-leg"><div class="ig-dot" style="background:#D4537E"></div>Story</div>
+    </div>
+    <div class="ig-mnav" id="ig-nav"></div>
+    <div class="ig-grid" id="ig-grid"></div>`;
+  mc.appendChild(igSec);
+
+  // build IG content after paint
+  requestAnimationFrame(()=>{
+    const iNav=document.getElementById('ig-nav');
+    const iGrid=document.getElementById('ig-grid');
+    igMonths.forEach((m,i)=>{
+      const b=document.createElement('button');
+      b.className='ig-mb'+(i===0?' active':'');
+      b.textContent=m.m.replace(' 2026','');
+      b.onclick=()=>filterIG(i);
+      iNav.appendChild(b);
+    });
+    iGrid.innerHTML=igMonths.map((m,i)=>`
+      <div class="ig-card" data-ig="${i}"${i?` style="display:none"`:''}> 
+        <div class="ig-ch"><div class="ig-cm">${m.m}</div><div class="ig-cm2">${m.meta}</div></div>
+        <div class="ig-cb">${m.weeks.map(w=>`
+          <div>
+            <div class="ig-wl">${w.l}</div>
+            <div class="ig-ps">${w.p.map(p=>`<div class="ig-p ${p.t}"><span class="ig-pp">${igPre[p.t]}</span>${p.x}</div>`).join('')}</div>
+          </div>`).join('')}
+        </div>
+      </div>`).join('');
+  });
+}
+
+function switchMonth(idx){
+  document.querySelectorAll('.mnav-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.month-section').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function filterIG(idx){
+  document.querySelectorAll('.ig-mb').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('[data-ig]').forEach(c=>c.style.display=parseInt(c.dataset.ig)===idx?'':'none');
+}
+
+function toggleNotes(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('notes-open');
+  if(el.classList.contains('notes-open')){
+    const ta=el.querySelector('.ac-notes-textarea');
+    const saved=localStorage.getItem('note-'+id)||'';
+    ta.value=saved;
+    setTimeout(()=>ta.focus(),50);
+  }
+}
+
+let noteTimers={};
+function saveNote(id,val){
+  clearTimeout(noteTimers[id]);
+  noteTimers[id]=setTimeout(()=>{
+    localStorage.setItem('note-'+id,val);
+    const s=document.getElementById('saved-'+id);
+    if(s){s.classList.add('show');setTimeout(()=>s.classList.remove('show'),1800);}
+  },600);
+}
+
+function loadAllNotes(){
+  document.querySelectorAll('.ac-notes-textarea').forEach(ta=>{
+    const id=ta.closest('.action-block')?.id;
+    if(!id) return;
+    const saved=localStorage.getItem('note-'+id)||'';
+    if(saved){
+      ta.value=saved;
+      // show note indicator on card header
+      const block=document.getElementById(id);
+      if(block) block.classList.add('has-note');
+    }
+  });
+}
+
+function toggle(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('done');
+  updateProg();
+}
+
+function expand(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('expanded');
+}
+
+function updateProg(){
+  const all=document.querySelectorAll('.action-block').length;
+  const done=document.querySelectorAll('.action-block.done').length;
+  document.getElementById('pfill').style.width=(all?Math.round(done/all*100):0)+'%';
+  document.getElementById('prog-num').textContent=`${done} / ${all} completate`;
+}
+
+buildAll();
+updateProg();
+setTimeout(loadAllNotes, 100);
+</script>
+</body>
+</html>
